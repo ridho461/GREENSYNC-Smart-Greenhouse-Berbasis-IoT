@@ -14,6 +14,8 @@
    POST {url}/api/control
         body JSON: {"device":"pump|fan|grow","state":true|false}
         atau       {"soil_th":40,"temp_th":32,"light_th":30,"gas_th":50}
+        atau       {"buzzer":"mute|unmute|test"}
+   Respons /api/data juga boleh memuat "alarm":true|false dan "muted":true|false.
         atau       {"mode":"auto|manual"}
    Catatan: ESP32 harus mengaktifkan CORS
    (header Access-Control-Allow-Origin: *).
@@ -39,6 +41,9 @@
     th: { soil: 40, temp: 32, light: 30, gas: 50 },
     hist: { temp: [], hum: [], soil: [], light: [], gas: [] },
     gasSpike: 0,
+    alarm: false,
+    muted: false,
+    prevAlarm: false,
     tick: 0,
     timer: null
   };
@@ -139,6 +144,7 @@
     else if (gas > state.th.gas * 0.6) setStatus('stGas', 'Waspada', 'warn');
     else setStatus('stGas', 'Aman');
     $('gasAlert').hidden = !(gas > state.th.gas);
+    renderBuzzer();
 
     renderLcd();
     $('lastUpdate').textContent = nowStr();
@@ -160,6 +166,20 @@
     $('lcd2').textContent = L(`Soil:${pad(Math.round(soil))}% L:${pad(Math.round(light))}%`);
     $('lcd3').textContent = L(`Gas:${pad(Math.round(gas))}% ${gasLabel()}`);
     $('lcd4').textContent = L(`P:${f(state.dev.pump)} F:${f(state.dev.fan)} G:${f(state.dev.grow)} ${state.mode === 'auto' ? 'AUTO' : 'MAN'}`);
+  }
+
+  /* ---------- Buzzer ---------- */
+  function renderBuzzer() {
+    const ringing = state.alarm && !state.muted;
+    $('devBuzzer').classList.toggle('ringing', ringing);
+    $('stBuzzer').textContent = ringing ? 'BERBUNYI' : (state.alarm ? 'DIBISUKAN' : 'SIAGA');
+    $('btnMute').textContent = state.muted ? '🔔 Aktifkan' : '🔇 Bisukan';
+    $('btnMute').disabled = !state.alarm && !state.muted;
+    $('btnMuteBanner').hidden = state.muted;
+    if (state.alarm !== state.prevAlarm) {
+      state.prevAlarm = state.alarm;
+      log(state.alarm ? '🚨 Gas berbahaya! Buzzer alarm aktif' : 'Gas kembali aman, alarm berhenti');
+    }
   }
 
   /* ---------- Device UI ---------- */
@@ -328,6 +348,8 @@
         state.data.soil = Number(j.soil);
         state.data.light = Number(j.light);
         if (j.gas !== undefined) state.data.gas = Number(j.gas);
+        state.alarm = typeof j.alarm === 'boolean' ? j.alarm : state.data.gas > state.th.gas;
+        if (typeof j.muted === 'boolean') state.muted = j.muted;
         // di mode live, status perangkat dibaca dari ESP32
         for (const k of ['pump', 'fan', 'grow']) {
           if (typeof j[k] === 'boolean') state.dev[k] = j[k];
@@ -341,6 +363,8 @@
     } else {
       demoStep();
       autoLogic();
+      state.alarm = state.data.gas > state.th.gas;
+      if (state.data.gas <= state.th.gas - 10) state.muted = false; // alarm aktif lagi saat gas sudah aman
       setBadge('', 'Mode Demo');
     }
     pushHistory();
@@ -389,6 +413,33 @@
   bindRange('rgTemp', 'lbTemp', 'temp', 'temp_th');
   bindRange('rgLight', 'lbLight', 'light', 'light_th');
   bindRange('rgGas', 'lbGas', 'gas', 'gas_th');
+
+  /* ---------- Buzzer controls ---------- */
+  function toggleMute() {
+    state.muted = !state.muted;
+    sendControl({ buzzer: state.muted ? 'mute' : 'unmute' });
+    log(state.muted ? 'Alarm buzzer dibisukan' : 'Alarm buzzer diaktifkan kembali');
+    renderBuzzer();
+  }
+  $('btnMute').addEventListener('click', toggleMute);
+  $('btnMuteBanner').addEventListener('click', toggleMute);
+
+  let audioCtx;
+  function beep(ms) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = 2400; g.gain.value = 0.05;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+    } catch (_) { /* browser tanpa audio */ }
+  }
+  $('btnTest').addEventListener('click', () => {
+    if (state.source === 'live') sendControl({ buzzer: 'test' });
+    else beep(700); // mode demo: bunyi di browser
+    toast('Tes buzzer');
+    log('Tes buzzer dijalankan');
+  });
 
   /* ---------- Connection form ---------- */
   $('srcSelect').value = state.source;

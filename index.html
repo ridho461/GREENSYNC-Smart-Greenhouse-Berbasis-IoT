@@ -71,7 +71,7 @@
       <p>Kondisi greenhouse diperbarui otomatis. Terakhir diperbarui: <b id="lastUpdate">–</b></p>
     </div>
 
-    <div class="gas-alert" id="gasAlert" hidden>⚠️ Peringatan: kadar gas/asap terdeteksi tinggi! Kipas dinyalakan untuk ventilasi.</div>
+    <div class="gas-alert" id="gasAlert" hidden><span>⚠️ Peringatan: kadar gas/asap terdeteksi tinggi! Kipas dinyalakan untuk ventilasi dan buzzer berbunyi.</span> <button class="btn btn-ghost btn-sm" id="btnMuteBanner">🔇 Bisukan alarm</button></div>
 
     <div class="grid-sensors">
       <article class="card sensor" data-tone="temp">
@@ -157,7 +157,7 @@
       <button class="mode-btn" data-mode="manual">🕹️ Manual</button>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-4">
       <article class="card device" id="devPump">
         <div class="dev-ico">🚿</div>
         <h3>Pompa Air</h3>
@@ -178,6 +178,16 @@
         <p>Menyala saat cahaya tidak mencukupi.</p>
         <label class="switch"><input type="checkbox" id="swGrow"><span class="slider"></span></label>
         <div class="dev-state" id="stGrow">MATI</div>
+      </article>
+      <article class="card device" id="devBuzzer">
+        <div class="dev-ico">🔔</div>
+        <h3>Buzzer Alarm</h3>
+        <p>Berbunyi saat gas berbahaya.</p>
+        <div class="dev-btns">
+          <button class="btn btn-ghost btn-sm" id="btnMute">🔇 Bisukan</button>
+          <button class="btn btn-ghost btn-sm" id="btnTest">🔊 Tes</button>
+        </div>
+        <div class="dev-state" id="stBuzzer">SIAGA</div>
       </article>
     </div>
 
@@ -252,7 +262,7 @@
       <div class="card rule"><h4>🚿 Tanah kering</h4><p>Kelembapan tanah di bawah batas → relay mengaktifkan pompa air 12 V.</p></div>
       <div class="card rule"><h4>🌀 Suhu tinggi</h4><p>Suhu di atas batas → relay menyalakan DC Fan 12 V untuk sirkulasi udara.</p></div>
       <div class="card rule"><h4>💡 Cahaya kurang</h4><p>Intensitas cahaya di bawah batas → LED grow light dinyalakan.</p></div>
-      <div class="card rule"><h4>💨 Gas terdeteksi</h4><p>Level gas/asap MQ-2 di atas batas → kipas menyala untuk ventilasi dan peringatan tampil di dashboard.</p></div>
+      <div class="card rule"><h4>💨 Gas terdeteksi</h4><p>Level gas/asap MQ-2 di atas batas → kipas menyala untuk ventilasi, buzzer berbunyi, dan peringatan tampil di dashboard.</p></div>
     </div>
 
     <article class="card power">
@@ -283,8 +293,9 @@
           <tr><td>10</td><td>DC Fan 12 V</td><td>1</td><td>Mengatur sirkulasi udara dan ventilasi gas</td></tr>
           <tr><td>11</td><td>LED Grow Light</td><td>1</td><td>Memberikan pencahayaan tambahan</td></tr>
           <tr><td>12</td><td>LCD I2C 16×4</td><td>1</td><td>Menampilkan data pembacaan sensor</td></tr>
-          <tr><td>13</td><td>Modul LM2596</td><td>1</td><td>Menurunkan tegangan 12 V menjadi 5 V</td></tr>
-          <tr><td>14</td><td>Adaptor DC 12 V</td><td>1</td><td>Sumber tegangan utama</td></tr>
+          <tr><td>13</td><td>Buzzer Aktif (active buzzer)</td><td>1</td><td>Alarm bunyi saat gas berbahaya</td></tr>
+          <tr><td>14</td><td>Modul LM2596</td><td>1</td><td>Menurunkan tegangan 12 V menjadi 5 V</td></tr>
+          <tr><td>15</td><td>Adaptor DC 12 V</td><td>1</td><td>Sumber tegangan utama</td></tr>
         </tbody>
       </table>
     </div>
