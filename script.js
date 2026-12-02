@@ -215,7 +215,7 @@
     const hot = temp > state.th.temp;
     const gasHigh = gas > state.th.gas;
     setDevice('fan', hot || gasHigh, gasHigh ? 'gas terdeteksi' : hot ? 'suhu tinggi' : 'kondisi normal');
-    setDevice('grow', light < state.th.light, light < state.th.light ? 'cahaya kurang' : 'cahaya cukup');
+    setDevice('grow', light > state.th.light, light > state.th.light ? 'cahaya di atas batas' : 'cahaya di bawah batas');
   }
 
   /* ---------- Network (live mode) ---------- */
@@ -256,7 +256,6 @@
     d.gas = clamp(10 + Math.sin(t / 9) * 2 + rand(-1, 1) + state.gasSpike, 0, 100);
     // efek kipas menurunkan suhu
     if (state.dev.fan) d.temp = clamp(d.temp - 1.5, 18, 42);
-    if (state.dev.grow) d.light = clamp(d.light + 20, 0, 100);
   }
 
   /* ---------- Charts (canvas) ---------- */

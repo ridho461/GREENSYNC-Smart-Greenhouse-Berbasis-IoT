@@ -175,7 +175,7 @@
       <article class="card device" id="devGrow">
         <div class="dev-ico">💡</div>
         <h3>LED Grow Light</h3>
-        <p>Menyala saat cahaya tidak mencukupi.</p>
+        <p>Menyala saat cahaya di atas batas.</p>
         <label class="switch"><input type="checkbox" id="swGrow"><span class="slider"></span></label>
         <div class="dev-state" id="stGrow">MATI</div>
       </article>
@@ -203,7 +203,7 @@
           <input type="range" id="rgTemp" min="22" max="45" value="32">
         </div>
         <div class="range">
-          <label>Grow light menyala jika cahaya &lt; <b id="lbLight">30</b>%</label>
+          <label>Grow light menyala jika cahaya &gt; <b id="lbLight">30</b>%</label>
           <input type="range" id="rgLight" min="5" max="80" value="30">
         </div>
         <div class="range">
@@ -261,7 +261,7 @@
     <div class="grid-4 rules">
       <div class="card rule"><h4>🚿 Tanah kering</h4><p>Kelembapan tanah di bawah batas → relay mengaktifkan pompa air 12 V.</p></div>
       <div class="card rule"><h4>🌀 Suhu tinggi</h4><p>Suhu di atas batas → relay menyalakan DC Fan 12 V untuk sirkulasi udara.</p></div>
-      <div class="card rule"><h4>💡 Cahaya kurang</h4><p>Intensitas cahaya di bawah batas → LED grow light dinyalakan.</p></div>
+      <div class="card rule"><h4>💡 Cahaya tinggi</h4><p>Intensitas cahaya di atas batas → LED grow light dinyalakan.</p></div>
       <div class="card rule"><h4>💨 Gas terdeteksi</h4><p>Level gas/asap MQ-2 di atas batas → kipas menyala untuk ventilasi, buzzer berbunyi, dan peringatan tampil di dashboard.</p></div>
     </div>
 
